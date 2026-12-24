@@ -21,7 +21,7 @@ function parseCollection(source, category, categoryLabel) {
     if (!current || current.steps.length === 0) return;
     current.description = current.description.join(" ").trim();
     current.note = current.note.join(" ").trim();
-    if (![2, 3, 4].includes(current.tracks)) throw new Error(`${current.title} needs a **Tracks:** value from 2 to 4`);
+    if (current.tracks !== 3) throw new Error(`${current.title} needs **Tracks:** 3`);
     const recipeText = [current.description, ...current.steps, current.note].join(" ");
     current.minVersion = /\bSOURCE KEYS\b/i.test(recipeText) ? "3.7"
       : /\b(?:DRIVE|FOLD)\b|\bTIME \d+ ms\b|\b(?:2NDS|4THS|5THS)\b/i.test(recipeText) ? "3.7.2"
@@ -48,7 +48,7 @@ function parseCollection(source, category, categoryLabel) {
       continue;
     }
     if (!current || !line || line.startsWith("#")) continue;
-    const tracks = line.match(/^\*\*Tracks:\*\*\s*([234])$/);
+    const tracks = line.match(/^\*\*Tracks:\*\*\s*(3)$/);
     if (tracks) {
       current.tracks = Number(tracks[1]);
       continue;

@@ -1,6 +1,7 @@
 # Tessera recipes
 
-Forty self-playing lo-fi patches for [Tessera](https://github.com/Rastapopolix/tessera) on the M-Vave FM-1.
+Twenty self-playing lo-fi patches for [Tessera](https://github.com/Rastapopolix/tessera) on the M-Vave FM-1.
+Each uses three active tracks—a main voice, a bass, and drums—with slow evolution and long-form arrangements.
 
 **https://default-fluid.github.io/tessera-recipes/**
 

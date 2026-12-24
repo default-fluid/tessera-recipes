@@ -3,6 +3,9 @@
 Every recipe starts from a new song and ends with one press of **PLAY**. After that, Tessera performs and stops the
 piece by itself. The recipes use the control names shown on the FM-1 screen.
 
+The collection uses T1 for the main voice, T2 for bass, and T4 for drums. T3 stays empty, and ENTRIES is off so
+all three tracks remain active.
+
 ## Start from a clean song
 
 1. Tap **SAVE**, then turn **SELECT** until **PROJECT** appears.
