@@ -45,7 +45,7 @@ function openRecipe(id, pushHash = true) {
     <aside class="recipe-setup">
       <strong>How to read the steps</strong>
       <p>A path such as <b>T1 &gt; SEQ &gt; GEN</b> means: turn <b>ALGORITHM</b> to T1, tap <b>SEQ</b>, then turn <b>SELECT</b> until GEN appears. <b>PRESETS</b> loads the named sound. Turn the numbered knob shown; keep <b>OCT-</b> held only where a step says so.</p>
-      <p>Every control the recipe uses is specified. Short recipes intentionally use fewer tracks and layers; they are not incomplete. After the final single press of <b>PLAY</b>, no live performance is required.</p>
+      <p>Every control the recipe uses is specified. Each recipe keeps a main voice, a bass, and drums active on T1, T2, and T4; T3 stays empty and ENTRIES is off. After the final single press of <b>PLAY</b>, no live performance is required.</p>
     </aside>
     <ol class="steps">${recipe.steps.map((step, index) => `
       <li><input id="step-${index}" data-step="${index}" type="checkbox" ${completed.has(index) ? "checked" : ""}>

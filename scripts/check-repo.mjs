@@ -7,17 +7,14 @@ const failures = [];
 const assert = (condition, message) => { if (!condition) failures.push(message); };
 
 const data = JSON.parse(await readFile(resolve(root, "site/recipes.json"), "utf8"));
-assert(data.recipes.length === 100, `Expected 100 site recipes, found ${data.recipes.length}`);
+assert(data.recipes.length === 20, `Expected 20 site recipes, found ${data.recipes.length}`);
 assert(new Set(data.recipes.map((item) => item.id)).size === data.recipes.length, "Recipe IDs are not unique");
 assert(new Set(data.recipes.map((item) => item.title.toLowerCase())).size === data.recipes.length, "Recipe titles are not unique");
-for (const tracks of [2, 3, 4]) {
-  assert(data.recipes.filter((recipe) => recipe.tracks === tracks).length >= 30, `Too few ${tracks}-track recipes were found`);
-}
 for (const recipe of data.recipes) {
   assert(recipe.title && recipe.category, `Recipe is missing title/category: ${recipe.id || "unknown"}`);
   assert(recipe.description === "", `${recipe.title} should not have a description`);
   assert(recipe.category === "recipes", `${recipe.title} has an unexpected type category`);
-  assert([2, 3, 4].includes(recipe.tracks), `${recipe.title} has an invalid active-track count`);
+  assert(recipe.tracks === 3, `${recipe.title} must have exactly three active tracks`);
   assert(recipe.steps.length >= 4 && recipe.steps.length <= 7, `${recipe.title} must have four to seven beginner steps`);
   const text = recipe.steps.join(" ");
   assert(!Object.hasOwn(recipe, "minVersion"), `${recipe.title} exposes firmware version metadata`);
@@ -25,6 +22,11 @@ for (const recipe of data.recipes) {
     assert(text.includes(required), `${recipe.title} is missing required beginner detail: ${required}`);
   }
   assert(text.includes("PRESETS") || text.includes("load T1"), `${recipe.title} must specify how sounds are selected`);
+  assert(text.includes("T1 main") && text.includes("T2 bass") && text.includes("T4 drums"), `${recipe.title} must have a main, bass, and drum track`);
+  assert(text.includes("T3 empty") && text.includes("ENTRIES 0"), `${recipe.title} must keep T3 empty and ENTRIES off`);
+  assert(!text.includes("EVERY OFF"), `${recipe.title} must keep slow evolution enabled`);
+  assert((text.match(/EVOLVE:/g) || []).length >= 3, `${recipe.title} must evolve all three active tracks`);
+  assert(text.includes("GLO > CHAIN") && text.includes("GLO > PIECE"), `${recipe.title} needs long-form arrangement and an ending`);
   assert(!/\*\*(?:Play it|Change it):|\b(?:to taste|low density|warm bass|choose a sound|about \d+|around \d+)\b/i.test(text), `${recipe.title} contains vague or live-performance wording`);
   assert(!/MODE EUCLID[^.]*\bDENS\b/i.test(text), `${recipe.title} incorrectly uses DENS with EUCLID`);
   assert(!/KNOB 1 EVERY/i.test(text), `${recipe.title} assigns EVOLVE EVERY to the wrong knob`);
@@ -69,19 +71,19 @@ try {
 }
 
 const allText = data.recipes.flatMap((recipe) => recipe.steps).join(" ");
-for (const feature of ["TURING", "MARKOV", "CONSTL", "SERIES", "BOUNCE", "AWAKE", "POLY", "MORPH", "EUCLID", "CHORD", "TIDE", "SWARM", "DRIFT", "ECHO", "TAPE", "FILTER", "CHORUS", "ROOM", "ENERGY", "FORM", "CHAIN", "ENTRIES", "SOURCE KEYS", "DRIVE", "2NDS"]) {
+for (const feature of ["TURING", "MARKOV", "CONSTL", "SERIES", "BOUNCE", "AWAKE", "POLY", "MORPH", "EUCLID", "CHORD", "TIDE", "SWARM", "DRIFT", "ECHO", "TAPE", "FILTER", "CHORUS", "ROOM", "REVERB", "ENERGY", "FORM", "CHAIN", "ENTRIES"]) {
   assert(allText.includes(feature), `The recipe set does not exercise ${feature}`);
 }
-for (const sound of ["BELL TREE", "SINGING BOWL", "DULCIMER", "BOWED METAL", "HARP", "SITAR", "TIMPANI", "SYMPATHY", "CHIP CHOIR", "SYNC LEAD", "FAT BASS", "STRING MACH", "HAND DRUM", "TOMS", "VIBES", "GONG", "KALIMBA", "PLUCK", "DRONE STRING"]) {
-  assert(allText.includes(sound), `The recipe set does not use the ${sound} sound`);
-}
+const mainSounds = data.recipes.map((recipe) => recipe.steps[0].match(/T1 (?:FM6|ORACLE|TRIO|PHYS) (.+?)(?:, T2)/)?.[1]);
+assert(mainSounds.every(Boolean), "Every recipe must name its main sound");
+assert(new Set(mainSounds).size === data.recipes.length, "Each recipe should use a different main sound");
 for (const kit of ["808 KIT", "909 KIT"]) {
-  assert(data.recipes.filter((recipe) => (recipe.steps[0].includes(`T4 ${kit}`) || recipe.steps[0].includes(`T4 DRUM ${kit}`))).length >= 40, `The ${kit} is underrepresented`);
+  assert(data.recipes.filter((recipe) => recipe.steps[0].includes(`T4 DRUM ${kit}`)).length >= 5, `The ${kit} is underrepresented`);
 }
 const distinctArrangements = new Set(data.recipes.map((recipe) => recipe.note).filter(Boolean));
-assert(distinctArrangements.size >= 30, `Expected at least 30 distinct arrangement notes, found ${distinctArrangements.size}`);
+assert(distinctArrangements.size === data.recipes.length, `Expected a distinct arrangement note for every recipe, found ${distinctArrangements.size}`);
 if (failures.length) {
   console.error(failures.map((failure) => `- ${failure}`).join("\n"));
   process.exit(1);
 }
-console.log("Repository checks passed: 100 lo-fi recipes, balanced track counts and kits, sound diversity, links, assets, and release pin are valid.");
+console.log("Repository checks passed: 20 three-track lo-fi recipes, slow evolution, sound diversity, links, assets, and release pin are valid.");
